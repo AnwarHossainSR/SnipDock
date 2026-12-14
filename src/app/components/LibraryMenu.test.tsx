@@ -85,6 +85,18 @@ test("asks the desk to reveal a pinned capture, and brings the desk forward", as
   expect(screen.queryByRole("region", { name: "Library" })).toBeNull();
 });
 
+test("keeps a private pinned capture out of labels and tooltips", async () => {
+  const secret = { ...pinnedItem, private: true, content: "sk_test_ExampleOnly1234567890" };
+  library([secret]);
+  render(<LibraryMenu onNavigate={() => {}} />);
+  fireEvent.click(screen.getByRole("button", { name: "Library" }));
+
+  const region = screen.getByRole("region", { name: "Library" });
+  await waitFor(() => expect(region.querySelector("li button")).not.toBeNull());
+  expect(region.outerHTML).not.toContain(secret.content);
+  expect(screen.getByRole("button", { name: "Private capture" })).toBeDefined();
+});
+
 test("narrows the desk to a source", async () => {
   library();
   render(<LibraryMenu onNavigate={() => {}} />);

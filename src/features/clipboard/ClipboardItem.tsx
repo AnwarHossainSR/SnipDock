@@ -239,6 +239,7 @@ const ClipboardItem = memo(forwardRef<HTMLDivElement, ClipboardItemProps>(
               <LockGlyph />
             </span>
             <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+              <span aria-hidden="true" className="font-mono text-[0.78rem] tracking-widest text-muted-foreground">********</span>
               <span className="text-[0.875rem] font-semibold text-foreground">Hidden until revealed</span>
               <span className="text-[0.78rem] text-muted-foreground">Looks like a credential · copy still works</span>
             </span>

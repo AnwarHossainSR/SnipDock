@@ -231,9 +231,7 @@ async fn manual_save_keeps_a_secret_but_marks_it_private() {
     let database = Database::open(&path).await.unwrap();
     let repository = Repository::new(database.pool().clone());
 
-    // Automatic capture drops high-risk secrets. An explicit save must keep
-    // them - the user asked for it - and mark them private so they render
-    // masked instead.
+    // Explicit saves use the same privacy flag as automatic captures.
     let saved = actions::save_manual_item(
         &repository,
         "AKIAIOSFODNN7EXAMPLE".into(),

@@ -48,6 +48,7 @@ const CYCLE_NEXT_KEY = "F8";
 const CYCLE_PREV_KEY = "F8";
 
 function itemLabel(item: LibraryItem, terms: string[]) {
+  if (item.private) return "Private capture";
   if (item.title?.trim()) return item.title.trim();
   // An image item's content is a file path, which is meaningless as a label.
   if (item.content_type === "image") return "Image";

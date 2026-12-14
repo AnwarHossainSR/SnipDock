@@ -828,7 +828,7 @@ export default function SettingsPage() {
             >
               <SettingRow>
                 <p className="m-0 text-sm leading-relaxed text-muted-foreground">
-                  Sensitive clipboard text may be rejected before storage.
+                  SnipDock masks recognized secrets until you reveal them. It stores the original text in an unencrypted local database.
                 </p>
               </SettingRow>
               <SettingRow>

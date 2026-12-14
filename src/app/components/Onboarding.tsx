@@ -50,7 +50,7 @@ function stepsFor(binding: string | null): Step[] {
       eyebrow: "Step 3 of 3",
       title: "Some things are better not recorded",
       body:
-        "Settings holds the controls: skip named applications, skip content that matches a pattern, and sweep anything that looks like a secret. Passwords and keys are detected and held back automatically.",
+        "Recognized passwords and keys are saved as private captures and hidden until you reveal them. In Settings, you can skip apps or matching text.",
     },
   ];
 }

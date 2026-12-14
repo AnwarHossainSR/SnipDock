@@ -27,6 +27,17 @@ impl Repository {
         content_type: ContentType,
         source_app: Option<&str>,
     ) -> RepositoryResult<LibraryItem> {
+        self.save_clipboard_item_with_privacy(content, content_type, source_app, false)
+            .await
+    }
+
+    pub(crate) async fn save_clipboard_item_with_privacy(
+        &self,
+        content: String,
+        content_type: ContentType,
+        source_app: Option<&str>,
+        private: bool,
+    ) -> RepositoryResult<LibraryItem> {
         self.save_item(SaveItemInput {
             id: None,
             kind: ItemKind::Clipboard,
@@ -38,7 +49,7 @@ impl Repository {
             project_id: None,
             category_id: None,
             tag_ids: Vec::new(),
-            private: false,
+            private,
             expires_at: None,
             source_app: source_app.map(|value| value.to_owned()),
         })

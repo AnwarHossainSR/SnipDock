@@ -178,10 +178,8 @@ export default function ItemInspector({
             </div>
           ) : hidden ? (
             <div className="grid justify-items-start gap-3 rounded-[12px] border border-dashed border-[color-mix(in_srgb,var(--warning)_45%,var(--border))] p-4 [background:color-mix(in_srgb,var(--warning)_6%,transparent)]">
-              {/* Placeholder dots, never the text itself: a blurred secret
-                  is still in the page for anything that reads it. */}
               <span aria-hidden="true" className="select-none font-mono text-[0.78rem] tracking-[0.2em] text-[var(--text-muted)]">
-                ••••••••••••••••
+                ********
               </span>
               <p className="m-0 text-[0.8rem] text-muted-foreground">
                 <span>Hidden because this looks like a credential.</span> <span>Copy still works.</span>
