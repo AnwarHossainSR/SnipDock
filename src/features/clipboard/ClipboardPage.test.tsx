@@ -411,11 +411,13 @@ describe("ClipboardPage", () => {
 
     const row = await screen.findByRole("option");
     expect(row.textContent).not.toContain("sk_live_not_a_real_key");
+    expect(within(row).getByText("********")).toBeDefined();
     expect(within(row).getByText("Hidden until revealed")).toBeDefined();
 
     fireEvent.click(within(row).getByRole("button", { name: /Reveal/ }));
 
     expect(row.querySelector("pre")?.textContent).toBe("sk_live_not_a_real_key");
+    expect(within(row).queryByText("********")).toBeNull();
   });
 
   it("reveals the focused sensitive capture with the R key", async () => {

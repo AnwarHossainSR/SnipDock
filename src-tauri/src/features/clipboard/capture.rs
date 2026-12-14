@@ -118,18 +118,11 @@ impl CapturePolicy {
         if state.settings.ignored_content_types.contains(content_type) {
             return Some(CaptureIgnoreReason::ContentType);
         }
-        // High-risk secrets (keys, tokens, passwords, connection strings)
-        // are excluded from history by default. The reason carries no
-        // matched value, so nothing sensitive can reach a log line.
-        if crate::detection::contains_high_risk_secret(text) {
-            return Some(CaptureIgnoreReason::Sensitive);
-        }
         None
     }
 
-    /// Image equivalent of [`Self::ignore_reason`]. Images carry no text, so the
-    /// pattern and secret filters have nothing to match on and are skipped;
-    /// the application and content-type filters still apply.
+    /// Image equivalent of [`Self::ignore_reason`]. Images carry no text to
+    /// match against patterns, but app and content-type filters still apply.
     fn image_ignore_reason(&self, source_app: Option<&str>) -> Option<CaptureIgnoreReason> {
         let state = self
             .state
@@ -174,7 +167,6 @@ pub enum CaptureIgnoreReason {
     Application,
     Pattern,
     ContentType,
-    Sensitive,
     StorageFull,
 }
 
@@ -296,9 +288,10 @@ impl<A: ForegroundApp> ClipboardCapture<A> {
             return Ok(CaptureOutcome::Ignored(CaptureIgnoreReason::StorageFull));
         }
 
+        let private = crate::detection::contains_high_risk_secret(&text);
         let item = self
             .repository
-            .save_clipboard_item(text, content_type, source_app.as_deref())
+            .save_clipboard_item_with_privacy(text, content_type, source_app.as_deref(), private)
             .await?;
         let item = if let Some(language) = language {
             self.repository.set_item_language(&item.id, &language).await?

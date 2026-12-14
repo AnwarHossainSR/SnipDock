@@ -59,7 +59,7 @@ export default function SensitiveSweep() {
         <span className="text-sm font-semibold text-foreground">Clear saved credentials</span>
         <span className="text-xs leading-snug text-muted-foreground">
           Removes captures that look like passwords, API keys, tokens, private keys, connection
-          strings, or card numbers. Captures you marked private are left alone.
+          strings, or card numbers. Private captures are left alone.
         </span>
       </div>
 

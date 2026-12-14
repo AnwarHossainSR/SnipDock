@@ -77,6 +77,20 @@ test("copies and closes with manual-paste guidance when direct paste is unsuppor
   expect(calls).not.toContain("direct_paste");
 });
 
+test("keeps a private capture out of the Quick Paste row and preview", async () => {
+  const secret = { ...item, private: true, content: "sk_test_ExampleOnly1234567890" };
+  mockTauri((command) => {
+    if (command === "direct_paste_supported") return true;
+    if (command === "search_items") return { items: [secret], total: 1, limit: 50, offset: 0 };
+    return undefined;
+  });
+  const { container } = render(<QuickPastePage />);
+
+  await screen.findByRole("option");
+  expect(container.textContent).not.toContain(secret.content);
+  expect(screen.getByRole("option", { name: /private capture/i })).toBeDefined();
+});
+
 test("closes on Escape even when the search input has native handling", async () => {
   const calls: string[] = [];
   mockTauri((command) => {

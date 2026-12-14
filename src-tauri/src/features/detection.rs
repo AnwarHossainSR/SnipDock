@@ -107,8 +107,7 @@ pub fn detect_secrets(content: &str) -> Vec<SecretFinding> {
     findings
 }
 
-/// True when the content contains at least one high-risk finding, which
-/// excludes it from clipboard capture by default.
+/// True when the content contains a high-risk finding and should be private.
 pub fn contains_high_risk_secret(content: &str) -> bool {
     detect_secrets(content)
         .iter()

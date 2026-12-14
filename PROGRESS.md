@@ -460,6 +460,18 @@ Logged, not fixed:
 - The main bundle is 620 kB, past Vite's 500 kB warning; Settings and Env are
   candidates for lazy loading.
 
+## Masked secret capture and 0.1.28 (2026-12-14, outside the numbered plan)
+
+- Automatic text capture saves recognized secrets with the same private flag
+  as **Save item**. Existing capture exclusions still apply.
+- History and the reading panel show a fixed asterisk mask with **Reveal**.
+  Quick Paste and the pinned Library menu use private labels without snippets.
+- Versioned the desktop app and CLI as `0.1.28` with `bun run version`.
+
+Checks: `bun install --frozen-lockfile`, `bun test` (509 passed), `bun run lint`,
+`bun run build`, and `cargo metadata --locked`. The Rust clipboard policy,
+action, and monitor suites passed all 32 tests at `0.1.28`.
+
 ## Feature plan (2026-10-22)
 
 Written against `dev` after the maintenance round. Each spec is a proposal:

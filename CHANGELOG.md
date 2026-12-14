@@ -11,6 +11,14 @@ installed.
 
 ## [Unreleased]
 
+## [0.1.28] - 2026-12-14
+
+### Changed
+
+- Recognized secrets are captured as private items and masked until you choose
+  **Reveal**. Copy still returns the original text. Ignored apps and patterns
+  still apply.
+
 ## [0.1.27] - 2026-10-23
 
 ### Fixed
@@ -969,7 +977,8 @@ installed.
 - System tray, window-state persistence, global shortcuts, and direct paste.
 - Signed application updates via GitHub Releases.
 
-[Unreleased]: https://github.com/AnwarHossainSR/SnipDock/compare/v0.1.27...HEAD
+[Unreleased]: https://github.com/AnwarHossainSR/SnipDock/compare/v0.1.28...HEAD
+[0.1.28]: https://github.com/AnwarHossainSR/SnipDock/compare/v0.1.27...v0.1.28
 [0.1.27]: https://github.com/AnwarHossainSR/SnipDock/compare/v0.1.26...v0.1.27
 [0.1.26]: https://github.com/AnwarHossainSR/SnipDock/compare/v0.1.25...v0.1.26
 [0.1.25]: https://github.com/AnwarHossainSR/SnipDock/compare/v0.1.24...v0.1.25

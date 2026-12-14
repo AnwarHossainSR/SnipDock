@@ -108,6 +108,7 @@ describe("ItemInspector", () => {
     const { rerender } = renderInspector({ item: secret });
 
     expect(document.querySelector("pre")).toBeNull();
+    expect(screen.getByText("********")).toBeDefined();
     expect(screen.getByText("Hidden because this looks like a credential.")).toBeDefined();
     expect(screen.getByText("Sensitive")).toBeDefined();
 
@@ -127,6 +128,7 @@ describe("ItemInspector", () => {
     );
 
     expect(document.querySelector("pre")?.textContent).toBe("sk_live_not_a_real_key");
+    expect(screen.queryByText("********")).toBeNull();
     expect(screen.getByText("Revealed")).toBeDefined();
   });
 

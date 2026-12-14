@@ -84,6 +84,36 @@ async fn eligible_text_is_persisted_without_changing_whitespace() {
     };
     assert_eq!(item.content, "  fn main() {\r\n}\r\n");
     assert_eq!(item.content_type, ContentType::Code);
+    assert!(!item.private);
+
+    cleanup(database, path).await;
+}
+
+#[tokio::test]
+async fn automatic_capture_saves_a_detected_api_key_as_private() {
+    let path = database_path("private");
+    let database = Database::open(&path).await.unwrap();
+    let repository = Repository::new(database.pool().clone());
+    let capture = ClipboardCapture::new(
+        repository.clone(),
+        FakeForegroundApp(Some("code.exe".into())),
+        CapturePolicy::new(settings()).unwrap(),
+        std::env::temp_dir(),
+    );
+
+    let key = "sk_test_ExampleOnly1234567890";
+    let outcome = capture
+        .capture(key.into(), ContentType::PlainText)
+        .await
+        .unwrap();
+    let CaptureOutcome::Stored(item) = outcome else {
+        panic!("detected API key was ignored");
+    };
+    assert!(item.private);
+    let persisted = repository.get_item(&item.id).await.unwrap();
+    assert!(persisted.private);
+    assert_eq!(persisted.content, key);
+    assert_eq!(persisted.source_app.as_deref(), Some("code.exe"));
 
     cleanup(database, path).await;
 }
@@ -391,7 +421,7 @@ async fn capture_under_ignored_app_records_nothing() {
 
     assert_eq!(
         capture
-            .capture("secret=value".into(), ContentType::PlainText)
+        .capture("secret=example-only".into(), ContentType::PlainText)
             .await
             .unwrap(),
         CaptureOutcome::Ignored(CaptureIgnoreReason::Application)

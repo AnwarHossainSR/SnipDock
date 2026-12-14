@@ -146,7 +146,7 @@ export default function LibraryMenu({ onNavigate }: { onNavigate: () => void }) 
                     // records which capture to reveal.
                     onClick={() => useClipboardStore.getState().requestFocusItem(item.id)}
                     className="flex min-h-8 w-full min-w-0 items-center gap-2 rounded-md px-3 text-left text-xs text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-                    title={item.content_type === "image" ? "Pinned image" : item.content.slice(0, 200)}
+                    title={item.private ? undefined : item.content_type === "image" ? "Pinned image" : item.content.slice(0, 200)}
                   >
                     <span
                       aria-hidden="true"
@@ -154,7 +154,7 @@ export default function LibraryMenu({ onNavigate }: { onNavigate: () => void }) 
                       style={{ backgroundColor: `var(--type-${contentTypeTokenName(item.content_type)})` }}
                     />
                     <span className={cn("min-w-0 flex-1 truncate", item.content_type !== "image" && "font-mono text-[0.7rem]")}>
-                      {item.content_type === "image" ? "Image" : item.content.replace(/\s+/g, " ").trim().slice(0, 60) || "Empty"}
+                      {item.private ? "Private capture" : item.content_type === "image" ? "Image" : item.content.replace(/\s+/g, " ").trim().slice(0, 60) || "Empty"}
                     </span>
                   </button>
                 </li>
