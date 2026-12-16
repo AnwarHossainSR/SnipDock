@@ -40,7 +40,6 @@ export default function CapturePill({
           aria-hidden="true"
           className={cn(
             "size-2 rounded-full bg-current shadow-[0_0_0_3px_color-mix(in_srgb,currentColor_20%,transparent)]",
-            !paused && !stopped && "animate-[capture-pulse_2.2s_ease-in-out_infinite]",
           )}
         />
         {stopped ? "Storage full" : paused ? "Paused" : "Capturing"}

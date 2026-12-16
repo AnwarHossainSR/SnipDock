@@ -1,5 +1,6 @@
 mod alert;
 pub mod state;
+pub(crate) mod windows;
 /// The tray icon and its menu. Desktop only, and `pub(crate)` so the settings
 /// command can move the menu's capture checkbox when the switch in Settings is
 /// the one that changed.
@@ -20,16 +21,11 @@ use crate::{
     storage::{analytics::AnalyticsRepository, auto_clear::AutoClearRepository, duplicates::DuplicateRepository, smart_folders::SmartFolderRepository},
 };
 use std::{sync::Arc, time::Duration};
-use tauri::{Emitter, Manager, WindowEvent};
+use tauri::{Emitter, Manager};
 #[cfg(desktop)]
 use tauri_plugin_autostart::{MacosLauncher, ManagerExt};
 
-/// Emitted whenever the main window becomes visible again, whether from a
-/// fresh launch, the tray icon, or a second launch attempt being redirected
-/// here by the single-instance plugin.
-pub(super) const APP_SHOWN_EVENT: &str = "app://shown";
-pub(super) const MAIN_WINDOW: &str = "main";
-pub(crate) const QUICK_PASTE_WINDOW: &str = "quick-paste";
+use windows::{show_main_window, QUICK_PASTE_WINDOW};
 
 fn is_background_launch<I, S>(args: I) -> bool
 where
@@ -41,7 +37,9 @@ where
 
 pub fn run() {
     let background_launch = is_background_launch(std::env::args());
-    let mut builder = commands::register(tauri::Builder::default());
+    let mut builder = commands::register(tauri::Builder::default())
+        .manage(windows::WindowCreation::default())
+        .on_window_event(windows::on_window_event);
 
     #[cfg(desktop)]
     {
@@ -65,6 +63,7 @@ pub fn run() {
     builder
         .plugin(tauri_plugin_clipboard_manager::init())
         .setup(move |app| {
+            windows::remember_quick_paste_mode(app);
             // Tauri turns a setup error into a panic, which under
             // `windows_subsystem = "windows"` reaches nobody: the app looks
             // like it opens and stops. Report the reason before exiting.
@@ -73,8 +72,15 @@ pub fn run() {
             }
             Ok(())
         })
-        .run(tauri::generate_context!())
-        .unwrap_or_else(|error| report_startup_failure(&error.to_string()));
+        .build(tauri::generate_context!())
+        .unwrap_or_else(|error| report_startup_failure(&error.to_string()))
+        .run(|_, event| {
+            // A background launch or a dismissed Quick Paste can leave the
+            // tray with no windows. Explicit exit and restart still work.
+            if let tauri::RunEvent::ExitRequested { api, code: None, .. } = event {
+                api.prevent_exit();
+            }
+        });
 }
 
 /// The work `run`'s setup hook does, lifted out so its failure can be
@@ -194,6 +200,12 @@ fn setup_app(
             crate::platform::shortcuts::apply_global_shortcut(app.handle(), &settings)
         {
             eprintln!("Could not apply the saved Quick Paste rebind: {error}");
+            if crate::platform::shortcuts::resolve_quick_paste(&settings).is_some() {
+                let _ = crate::platform::shortcuts::apply_global_shortcut(
+                    app.handle(),
+                    &crate::models::Settings::default(),
+                );
+            }
         }
 
         tray::setup_tray(app, settings.clipboard_tracking)?;
@@ -236,39 +248,6 @@ fn setup_app(
         }
         startup_handle.state::<AppState>().mark_startup_sweep_done();
     });
-
-    if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
-        let event_window = window.clone();
-        let app_handle = app.handle().clone();
-        window.on_window_event(move |event| match event {
-            WindowEvent::CloseRequested { api, .. } => {
-                let preferences = app_handle.state::<WindowPreferences>();
-                if preferences.close_to_tray() {
-                    api.prevent_close();
-                    let _ = event_window.hide();
-                }
-            }
-            WindowEvent::Resized(_) => {
-                let preferences = app_handle.state::<WindowPreferences>();
-                if preferences.minimize_to_tray()
-                    && event_window.is_minimized().unwrap_or(false)
-                {
-                    let _ = event_window.hide();
-                }
-            }
-            _ => {}
-        });
-    }
-
-    if let Some(window) = app.get_webview_window(QUICK_PASTE_WINDOW) {
-        let event_window = window.clone();
-        window.on_window_event(move |event| {
-            if let WindowEvent::CloseRequested { api, .. } = event {
-                api.prevent_close();
-                let _ = event_window.hide();
-            }
-        });
-    }
 
     if !background_launch {
         show_main_window(app.handle());
@@ -324,21 +303,6 @@ async fn sweep_orphan_images(repository: &Repository, data_dir: &std::path::Path
     };
     if let Err(error) = crate::images::sweep_orphans(data_dir, &referenced) {
         eprintln!("Image cleanup failed: {error}");
-    }
-}
-
-pub(super) fn show_main_window(app: &tauri::AppHandle) {
-    if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
-        let _ = window.unminimize();
-        let _ = window.show();
-        let _ = window.set_focus();
-        let _ = app.emit(APP_SHOWN_EVENT, ());
-    }
-}
-
-pub(super) fn hide_main_window(app: &tauri::AppHandle) {
-    if let Some(window) = app.get_webview_window(MAIN_WINDOW) {
-        let _ = window.hide();
     }
 }
 

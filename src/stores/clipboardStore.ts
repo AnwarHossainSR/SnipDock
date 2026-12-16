@@ -376,7 +376,8 @@ export const useClipboardStore = create<ClipboardState>()(
     // Captures are read back by "when did I copy this", so the history opens
     // grouped by day. Client-only, like the density preference.
     groupBy: "date",
-    searchMode: "literal",
+    searchMode: (globalThis as { __SNIPDOCK_QUICK_PASTE_REGEX__?: boolean })
+      .__SNIPDOCK_QUICK_PASTE_REGEX__ ? "regex" : "literal",
     sourceApps: null,
 
     // Selection state

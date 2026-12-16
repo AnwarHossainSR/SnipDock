@@ -31,7 +31,7 @@
     },
     "packages/snipdock-cli": {
       "name": "snipdock",
-      "version": "0.1.28",
+      "version": "0.1.29",
       "bin": {
         "snipdock": "./dist/index.js",
       },

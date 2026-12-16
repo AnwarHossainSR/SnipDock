@@ -25,7 +25,6 @@ use crate::{
     error::{AppError, ErrorCode},
     repository::RepositoryError,
 };
-use tauri::{AppHandle, Emitter, Manager};
 
 pub mod actions {
     pub use super::clipboard::actions::*;
@@ -52,22 +51,6 @@ pub(crate) fn repository_error(error: RepositoryError) -> AppError {
     }
 }
 
-/// The only OS-wide shortcut. It must fire while another application has
-/// focus so Quick Paste can open above it. Every other accelerator is handled
-/// inside the main window (see `src/app/App.tsx`) so SnipDock does not swallow
-/// common shortcuts like `Ctrl+Shift+P` or `Ctrl+Shift+F` from other apps.
-#[cfg(desktop)]
-const QUICK_PASTE_SHORTCUT: &str = "CmdOrCtrl+Shift+V";
-
-#[cfg(desktop)]
-fn show_quick_paste<R: tauri::Runtime>(app: &AppHandle<R>) {
-    if let Some(window) = app.get_webview_window(crate::app::QUICK_PASTE_WINDOW) {
-        let _ = window.unminimize();
-        let _ = window.show();
-        let _ = window.set_focus();
-    }
-}
-
 /// The commands this build answers. The desktop-only commands are listed here
 /// alongside the rest so the invoke surface and `get_platform_capabilities`
 /// agree on what exists.
@@ -81,16 +64,10 @@ pub fn register<R: tauri::Runtime>(builder: tauri::Builder<R>) -> tauri::Builder
         .manage(resource_usage::ResourceMonitor::default())
         .plugin(
             tauri_plugin_global_shortcut::Builder::new()
-                .with_shortcuts([QUICK_PASTE_SHORTCUT])
-                .expect("global shortcut accelerator is valid")
                 .with_handler(|app, _shortcut, event| {
-                    if event.state() != tauri_plugin_global_shortcut::ShortcutState::Pressed {
-                        return;
+                    if event.state() == tauri_plugin_global_shortcut::ShortcutState::Pressed {
+                        crate::app::windows::show_quick_paste(app);
                     }
-                    let tracker = app.state::<crate::os::ForegroundWindowTracker>();
-                    tracker.record(crate::os::current_foreground_window());
-                    show_quick_paste(app);
-                    let _ = app.emit("shortcut://open", ());
                 })
                 .build(),
         );

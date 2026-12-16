@@ -4325,7 +4325,7 @@ dependencies = [
 
 [[package]]
 name = "snipdock"
-version = "0.1.28"
+version = "0.1.29"
 dependencies = [
  "argon2",
  "base64 0.23.0",
@@ -4352,6 +4352,8 @@ dependencies = [
  "tiny_http",
  "tokio",
  "uuid",
+ "webview2-com",
+ "windows-core",
  "windows-sys 0.61.2",
 ]
 

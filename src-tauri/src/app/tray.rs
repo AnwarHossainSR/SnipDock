@@ -1,4 +1,7 @@
-use super::{hide_main_window, show_main_window, AppState, MAIN_WINDOW};
+use super::{
+    windows::{hide_main_window, show_main_window, MAIN_WINDOW},
+    AppState,
+};
 use tauri::{
     menu::{CheckMenuItem, MenuBuilder, MenuItem, PredefinedMenuItem},
     tray::{TrayIcon, TrayIconBuilder},
@@ -60,7 +63,7 @@ pub(super) fn setup_tray(app: &tauri::App, tracking: bool) -> tauri::Result<()> 
     )?;
     let separator = PredefinedMenuItem::separator(app)?;
     let footer_separator = PredefinedMenuItem::separator(app)?;
-    let quit_item = PredefinedMenuItem::quit(app, Some("Quit"))?;
+    let quit_item = MenuItem::with_id(app, "quit", "Quit", true, None::<&str>)?;
     let menu = MenuBuilder::new(app)
         .items(&[
             &show_item,
@@ -80,6 +83,7 @@ pub(super) fn setup_tray(app: &tauri::App, tracking: bool) -> tauri::Result<()> 
         .on_menu_event(|app, event| match event.id().as_ref() {
             "show" => show_main_window(app),
             "hide" => hide_main_window(app),
+            "quit" => app.exit(0),
             PAUSE_CAPTURE_ITEM => toggle_capture(app),
             _ => {}
         })
