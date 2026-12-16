@@ -492,6 +492,10 @@ Checks passed for `bun test` (509), `bun run lint`, `bun run build`, and
 Windows smoke verified hidden startup, Quick Paste close and reopen with
 Regex mode preserved, main window reopen, and minimize to tray.
 
+The desktop app and CLI now use `0.1.29`. Release checks passed for
+`bun install --frozen-lockfile`, the version and CLI tests (23 total),
+`bun run build`, and Cargo resolution with `--locked`.
+
 ## Feature plan (2026-10-22)
 
 Written against `dev` after the maintenance round. Each spec is a proposal:

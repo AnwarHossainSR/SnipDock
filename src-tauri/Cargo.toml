@@ -1,6 +1,6 @@
 [package]
 name = "snipdock"
-version = "0.1.28"
+version = "0.1.29"
 description = "Offline clipboard and snippet manager"
 edition = "2021"
 

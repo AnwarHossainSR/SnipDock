@@ -11,6 +11,14 @@ installed.
 
 ## [Unreleased]
 
+## [0.1.29] - 2026-12-16
+
+### Changed
+
+- SnipDock uses less memory in the Windows tray. It starts WebView2 when you
+  open the main window or Quick Paste. Closing Quick Paste releases its
+  window, and Windows can reclaim memory when you hide the main window.
+
 ## [0.1.28] - 2026-12-14
 
 ### Changed
@@ -977,7 +985,8 @@ installed.
 - System tray, window-state persistence, global shortcuts, and direct paste.
 - Signed application updates via GitHub Releases.
 
-[Unreleased]: https://github.com/AnwarHossainSR/SnipDock/compare/v0.1.28...HEAD
+[Unreleased]: https://github.com/AnwarHossainSR/SnipDock/compare/v0.1.29...HEAD
+[0.1.29]: https://github.com/AnwarHossainSR/SnipDock/compare/v0.1.28...v0.1.29
 [0.1.28]: https://github.com/AnwarHossainSR/SnipDock/compare/v0.1.27...v0.1.28
 [0.1.27]: https://github.com/AnwarHossainSR/SnipDock/compare/v0.1.26...v0.1.27
 [0.1.26]: https://github.com/AnwarHossainSR/SnipDock/compare/v0.1.25...v0.1.26
