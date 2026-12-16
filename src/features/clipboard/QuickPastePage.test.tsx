@@ -62,7 +62,7 @@ test("copies and closes with manual-paste guidance when direct paste is unsuppor
     if (command === "copy_item") {
       return { item_id: item.id, copied_at: item.updated_at, auto_clear_at: null };
     }
-    if (command === "plugin:window|hide") return undefined;
+    if (command === "plugin:window|close") return undefined;
     throw new Error(`Unexpected command: ${command}`);
   });
   render(<QuickPastePage />);
@@ -72,8 +72,8 @@ test("copies and closes with manual-paste guidance when direct paste is unsuppor
   expect(await screen.findByText("copies, then paste manually")).toBeDefined();
   fireEvent.click(await screen.findByRole("option", { name: /copied text/i }));
 
-  await waitFor(() => expect(calls).toContain("copy_item"));
-  expect(calls).toContain("plugin:window|hide");
+  await waitFor(() => expect(calls).toContain("plugin:window|close"));
+  expect(calls.indexOf("copy_item")).toBeLessThan(calls.indexOf("plugin:window|close"));
   expect(calls).not.toContain("direct_paste");
 });
 
@@ -99,7 +99,7 @@ test("closes on Escape even when the search input has native handling", async ()
     if (command === "search_items") {
       return { items: [item], total: 1, limit: 50, offset: 0 };
     }
-    if (command === "plugin:window|hide") return undefined;
+    if (command === "plugin:window|close") return undefined;
     throw new Error(`Unexpected command: ${command}`);
   });
   render(<QuickPastePage />);
@@ -107,11 +107,11 @@ test("closes on Escape even when the search input has native handling", async ()
   const input = await screen.findByPlaceholderText("Search clipboard history");
   fireEvent.keyDown(input, { key: "Escape" });
 
-  await waitFor(() => expect(calls).toContain("plugin:window|hide"));
+  await waitFor(() => expect(calls).toContain("plugin:window|close"));
 });
 
 test("pastes the numbered row on Ctrl and a digit", async () => {
-  const pasted: string[] = [];
+  const actions: string[] = [];
   const second = { ...item, id: "item-2", content: "second capture" };
   mockTauri((command, args) => {
     if (command === "direct_paste_supported") return true;
@@ -119,8 +119,12 @@ test("pastes the numbered row on Ctrl and a digit", async () => {
       return { items: [item, second], total: 2, limit: 50, offset: 0 };
     }
     if (command === "direct_paste") {
-      pasted.push((args as { id: string }).id);
+      actions.push((args as { id: string }).id);
       return { item_id: second.id, copied_at: second.updated_at, auto_clear_at: null };
+    }
+    if (command === "plugin:window|close") {
+      actions.push("closed");
+      return undefined;
     }
     throw new Error(`Unexpected command: ${command}`);
   });
@@ -130,7 +134,7 @@ test("pastes the numbered row on Ctrl and a digit", async () => {
   fireEvent.keyDown(search, { key: "2", ctrlKey: true });
 
   // The second row, not whatever the arrow keys had selected.
-  await waitFor(() => expect(pasted).toEqual(["item-2"]));
+  await waitFor(() => expect(actions).toEqual(["item-2", "closed"]));
 });
 
 test("a bare digit types into the search box instead of pasting", async () => {
@@ -355,6 +359,7 @@ test("pasting forwards the active transform to direct_paste", async () => {
       pasted.push(args as { id: string; transform: unknown });
       return { item_id: item.id, copied_at: item.updated_at, auto_clear_at: null };
     }
+    if (command === "plugin:window|close") return undefined;
     throw new Error(`Unexpected command: ${command}`);
   });
   render(<QuickPastePage />);

@@ -472,6 +472,26 @@ Checks: `bun install --frozen-lockfile`, `bun test` (509 passed), `bun run lint`
 `bun run build`, and `cargo metadata --locked`. The Rust clipboard policy,
 action, and monitor suites passed all 32 tests at `0.1.28`.
 
+## Tray memory (2026-12-16, outside the numbered plan)
+
+- Hidden startup defers both WebView2 windows. Quick Paste opens on demand,
+  releases its window on dismissal or successful paste, and keeps its search
+  mode for the application session.
+- Closing or minimizing the main window to the tray keeps its current view.
+  Windows requests WebView2's low memory mode while the window is hidden.
+  Capture indicators use static dots.
+- On Windows, debug builds with matching empty profiles and capture paused
+  went from 410.9 MiB to 31.9 MiB of summed working sets in tray-only mode.
+  The process tree went from seven WebView2 processes to zero. CPU measured
+  0.058% before and 0.010% after in 10-second idle samples. After the main
+  window opened, hiding it reduced the working set from 500.9 to 419.4 MiB in
+  the smoke test.
+
+Checks passed for `bun test` (509), `bun run lint`, `bun run build`, and
+`cargo test -j 1 --locked --manifest-path src-tauri/Cargo.toml` (230).
+Windows smoke verified hidden startup, Quick Paste close and reopen with
+Regex mode preserved, main window reopen, and minimize to tray.
+
 ## Feature plan (2026-10-22)
 
 Written against `dev` after the maintenance round. Each spec is a proposal:

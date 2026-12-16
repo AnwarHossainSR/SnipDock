@@ -1,3 +1,4 @@
+import { emit } from "@tauri-apps/api/event";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
@@ -232,11 +233,11 @@ export default function QuickPastePage() {
     function onEscape(event: KeyboardEvent) {
       if (event.key !== "Escape") return;
       event.preventDefault();
-      void getCurrentWindow().hide();
+      if (!busy) void getCurrentWindow().close();
     }
     document.addEventListener("keydown", onEscape, { capture: true });
     return () => document.removeEventListener("keydown", onEscape, { capture: true });
-  }, []);
+  }, [busy]);
 
   useEffect(() => {
     let active = true;
@@ -284,8 +285,8 @@ export default function QuickPastePage() {
         await commands.directPaste(item.id, activeTransform);
       } else {
         await commands.copyItem(item.id, "raw", activeTransform);
-        await getCurrentWindow().hide();
       }
+      await getCurrentWindow().close();
     } catch (error) {
       setError(directPasteSupported
         ? error instanceof Error && error.message
@@ -415,7 +416,8 @@ export default function QuickPastePage() {
             className="flex items-center gap-1.5 rounded-[7px] px-1.5 py-1 text-[0.7rem] text-[var(--text-muted)] hover:bg-muted hover:text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
             type="button"
             aria-label="Close Quick Paste"
-            onClick={() => void getCurrentWindow().hide()}
+            disabled={busy}
+            onClick={() => void getCurrentWindow().close()}
           >
             <KeyCap>Esc</KeyCap>
             close
@@ -453,7 +455,10 @@ export default function QuickPastePage() {
           </label>
           <SearchModeToggle
             value={searchMode}
-            onChange={setSearchMode}
+            onChange={(mode) => {
+              setSearchMode(mode);
+              void emit("quick-paste://search-mode", mode === "regex").catch(() => {});
+            }}
             size="sm"
           />
         </div>

@@ -22,6 +22,7 @@
     "windows": [
       {
         "label": "main",
+        "create": false,
         "title": "SnipDock",
         "width": 1180,
         "height": 760,
@@ -31,6 +32,7 @@
       },
       {
         "label": "quick-paste",
+        "create": false,
         "title": "Quick Paste",
         "width": 880,
         "height": 560,

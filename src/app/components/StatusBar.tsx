@@ -157,7 +157,7 @@ export default function StatusBar({
               aria-hidden="true"
               className={cn(
                 "size-[7px] rounded-full",
-                stopped ? "bg-destructive" : capturing ? "bg-[var(--success)] animate-[capture-pulse_2.2s_ease-in-out_infinite]" : "bg-[var(--text-muted)]",
+                stopped ? "bg-destructive" : capturing ? "bg-[var(--success)]" : "bg-[var(--text-muted)]",
               )}
             />
             <span className={cn("font-semibold", stopped ? "text-destructive" : capturing ? "text-[var(--success)]" : "text-muted-foreground")}>

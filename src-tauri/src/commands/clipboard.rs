@@ -392,7 +392,7 @@ pub(super) async fn direct_paste<R: tauri::Runtime>(
     // injected Ctrl+V could land back in SnipDock. Hiding first also hands
     // activation to the target naturally, so the restore is a confirmation
     // rather than a fight.
-    let quick_paste = app.get_webview_window(crate::app::QUICK_PASTE_WINDOW);
+    let quick_paste = app.get_webview_window(crate::app::windows::QUICK_PASTE_WINDOW);
     if let Some(window) = &quick_paste {
         let _ = window.hide();
     }
